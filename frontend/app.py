@@ -146,6 +146,7 @@ def api(method: str, path: str, **kwargs):
     show_errors = kwargs.pop("show_errors", True)
     token_override = kwargs.pop("token_override", None)
     headers = kwargs.pop("headers", {})
+    st.session_state.last_api_error = None
     if authenticated:
         token = token_override or st.session_state.get("auth_token")
         if token:
@@ -166,13 +167,15 @@ def api(method: str, path: str, **kwargs):
             message = data.get("error", {}).get("message") or data.get("detail") or response.text
         except Exception:
             message = response.text
+        st.session_state.last_api_error = str(message)
         if show_errors:
             st.error(message)
         return None
     except requests.RequestException:
         st.session_state.last_api_status = None
+        st.session_state.last_api_error = "Cannot reach the backend. Start FastAPI on port 8000."
         if show_errors:
-            st.error("Cannot reach the backend. Start FastAPI on port 8000.")
+            st.error(st.session_state.last_api_error)
         return None
 
 
@@ -185,6 +188,8 @@ for key, default in {
     "auth_user": None,
     "is_demo": False,
     "last_api_status": None,
+    "last_api_error": None,
+    "finish_error_message": None,
 }.items():
     if key not in st.session_state:
         st.session_state[key] = default
@@ -401,8 +406,16 @@ elif st.session_state.screen == "video":
         c1, c2 = st.columns(2)
         with c1:
             if st.button("I've finished"):
-                finish = api("POST", f"/api/interviews/{interview_id}/finish", timeout=120)
+                finish = api(
+                    "POST",
+                    f"/api/interviews/{interview_id}/finish",
+                    timeout=120,
+                    show_errors=False,
+                )
                 st.session_state.screen = "results" if finish else "finish_error"
+                st.session_state.finish_error_message = (
+                    None if finish else st.session_state.last_api_error
+                )
                 st.rerun()
         with c2:
             if st.button("Switch to text"):
@@ -423,16 +436,22 @@ elif st.session_state.screen == "video":
 
 elif st.session_state.screen == "finish_error":
     st.subheader("Your interview has ended")
-    st.info("Your camera is off. We couldn't prepare your report yet; you can safely retry.")
+    st.info("We couldn't prepare your report. This doesn't necessarily mean your camera was off.")
+    if st.session_state.finish_error_message:
+        st.error(f"Details: {st.session_state.finish_error_message}")
     if st.button("Retry report"):
         finish = api(
             "POST",
             f"/api/interviews/{st.session_state.interview_id}/finish",
             timeout=120,
+            show_errors=False,
         )
         if finish:
             st.session_state.screen = "results"
+            st.session_state.finish_error_message = None
             st.rerun()
+        st.session_state.finish_error_message = st.session_state.last_api_error
+        st.rerun()
 
 elif st.session_state.screen == "results":
     interview_id = st.session_state.interview_id
