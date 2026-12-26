@@ -2,6 +2,11 @@
 
 ### An AI that reads your resume, interviews you, and shows how you scored.
 
+**[▶ Try the live demo](https://akanksha-ai-interviewer.streamlit.app/)** (no account or resume needed)
+
+> The app uses free hosting, so the first load may take about a minute.
+
+[![Live demo](https://img.shields.io/badge/Live_demo-Open_app-16a34a)](https://akanksha-ai-interviewer.streamlit.app/)
 ![Python](https://img.shields.io/badge/Python-3.12-1d4ed8)
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-2563eb)
 ![Streamlit](https://img.shields.io/badge/Streamlit-frontend-3b82f6)
@@ -16,7 +21,7 @@ Most interview practice uses the same generic questions for everyone. AI Intervi
 | **What it is** | A full-stack AI web app, from resume upload to scored report |
 | **Who it helps** | Students, new graduates and career switchers preparing for interviews |
 | **Skills shown** | Python, LLM integration, chatbot design, REST APIs, databases, authentication, testing |
-| **Try it quickly** | Demo mode has a sample candidate, so you need no account or resume |
+| **Try it quickly** | [Open the live demo](https://akanksha-ai-interviewer.streamlit.app/), which uses a sample candidate |
 
 ## What it does
 
@@ -53,6 +58,7 @@ flowchart LR
 | AI | Groq (`gpt-oss-120b`, `gpt-oss-20b`) | Resume reading, questions, chat and ratings |
 | Video | Beyond Presence | Real-time AI avatar |
 | Tests | pytest | Automated tests |
+| Hosting | Streamlit Community Cloud, Render | Frontend and backend deployment |
 
 ## How scoring works
 
@@ -125,5 +131,6 @@ pytest -q
 - Groq and Beyond Presence process interview data. Deleting an interview here does not delete their copies.
 - Interviews become eligible for automatic deletion after 7 days.
 - Email verification and password reset are not available yet.
+- The live demo runs on free hosting, so saved accounts and interviews may be erased when the backend restarts.
 - Live demo interviews use the owner's provider quotas and may sometimes be unavailable.
 - Scores are AI-generated practice feedback, not hiring decisions.
